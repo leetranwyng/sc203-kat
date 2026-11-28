@@ -10,7 +10,11 @@ def main():
     sources = [p for name in ("src","profiles","scripts") for p in (ROOT/name).rglob("*.py")]
     for path in sources: compile(path.read_text(encoding="utf-8-sig"),str(path),"exec")
     notebooks = sorted((ROOT/"notebooks").rglob("*.ipynb"))
-    assert len(notebooks)==13
+    bc = ROOT/'notebooks/sympl_tta_bc'
+    bc_names = {p.name for p in bc.glob('*.ipynb')}
+    if bc_names:
+        assert bc_names == {'sympl_oa2_tta_BC_sanity.ipynb', 'sympl_oa2_tta_BC_full.ipynb'}
+    assert len(notebooks)==16+len(bc_names)
     expected_ablation={'sanity.ipynb','01_sam3_oneref.ipynb','02_orientanything_v2.ipynb'}
     assert {p.name for p in (ROOT/'notebooks/apc_ablation').glob('*.ipynb')}==expected_ablation
     for path in notebooks:
@@ -33,5 +37,5 @@ def main():
         for path in (ROOT/folder).rglob("*"):
             if path.is_file() and path.suffix in {".py",".json",".ipynb"}:
                 assert not re.search(r"(?:hf_[A-Za-z0-9]{25,}|ghp_[A-Za-z0-9]{30,})",path.read_text(encoding="utf-8-sig")),f"Potential credential in {path}"
-    print(f"PASS: {len(sources)} Python files, thirteen thin notebooks, ten baseline configs plus three ablation configs, no credential literals")
+    print(f"PASS: {len(sources)} Python files, {len(notebooks)} thin notebooks, ten baseline configs plus three ablation configs, no credential literals")
 if __name__=="__main__": main()
