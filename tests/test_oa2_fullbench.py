@@ -80,6 +80,18 @@ class FullbenchTests(unittest.TestCase):
             self.assertEqual([x['content_index'] for x in start[0]['ordered_image_inputs']],[0,1])
             self.assertTrue(start[1]['text_only'])
 
+    def test_resume_repairs_a_corrupt_destination_from_valid_attached_output(self):
+        with tempfile.TemporaryDirectory() as d:
+            source=Path(d)/'previous';dest=Path(d)/'new'
+            row=dict(row_id='1',input_hash='input');manifest=dict(fingerprint='fp',official_total=1,shard={'count':1,'index':0})
+            trace=Trace(source,row,{});value=trace.pack(np.arange(8));trace.event(stage='fixture')
+            atomic(source/'run_manifest.json',manifest)
+            old=Journal(source,manifest,[row]);old.save(row,dict(status='error',prediction=None,stage='fixture',input_hash='input'),trace)
+            corrupt=dest/value['artifact'];corrupt.parent.mkdir(parents=True);corrupt.write_bytes(b'incomplete previous copy')
+            resumed=Journal(dest,manifest,[row]);resumed.restore(source)
+            self.assertIn('1',resumed.results)
+            self.assertTrue(resumed.valid(resumed.results['1']))
+
     def test_setup_generated_scripts_parse(self):
         import ast
         source=Path(__file__).resolve().parents[1]/'src/sc203_kat/oa2_fullbench/setup.py'

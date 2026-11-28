@@ -66,7 +66,8 @@ class Journal:
             if source.resolve()!=self.out.resolve():
                 for relative in r['artifact_hashes']:
                     dest=inside(self.out,relative);dest.parent.mkdir(parents=True,exist_ok=True)
-                    if not dest.exists():shutil.copy2(inside(source,relative),dest)
+                    if not dest.exists() or file_hash(dest)!=r['artifact_hashes'][relative]:
+                        shutil.copy2(inside(source,relative),dest)
                 dest=self.out/'evidence'/r['row_id'];dest.mkdir(parents=True,exist_ok=True)
                 shutil.copy2(path,dest/'result.json')
             self.results[r['row_id']]=r
