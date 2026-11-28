@@ -1,9 +1,9 @@
 {
-  "runtime_commit": "fd973595691907b407fee71beb551089c30f0580",
+  "runtime_commit": "4c4db249a0df53f244a857cf93ecee2355c53f9e",
   "cpu_unittest": {
     "status": "PASS",
-    "tests": 61,
-    "new_fullbench_tests": 8
+    "tests": 62,
+    "new_fullbench_tests": 9
   },
   "repository_validator": {
     "status": "PASS",
@@ -26,6 +26,16 @@
     "artifact integrity on resume",
     "native compatibility patches compile",
     "OA2 roll/vector convention",
-    "full code has no sanity dependency, evaluator or gallery"
-  ]
+    "full code has no sanity dependency, evaluator or gallery",
+    "repair corrupt destination artifacts from valid attached resume source"
+  ],
+  "public_clone": {
+    "status": "PASS",
+    "native_submodules": [
+      "apc_vlm",
+      "sympl"
+    ],
+    "native_qwen_configs_present": true,
+    "weights_or_gpu_loaded": false
+  }
 }
