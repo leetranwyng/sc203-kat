@@ -45,7 +45,7 @@ def main(config_path):
             angles = [int(logits[:360].argmax()),int(logits[360:540].argmax())-90,int(logits[540:].argmax())-180]
             vector = front(*angles)
             assert np.isclose(np.linalg.norm(vector),1)
-            result = dict(identity=cfg['identity'],model='Orient Anything V2',angles=angles,direction_vector=vector,
+            result = dict(request_id=request['request_id'],identity=cfg['identity'],model='Orient Anything V2',angles=angles,direction_vector=vector,
                           symmetry_alpha=float(val_fit_alpha(logits[:360].sigmoid().numpy()[None].copy())[0]),
                           frame='Validated OA2 vector adapter; caller records pipeline-specific camera convention',crop_policy='RGB tight box + official pad',processed_input='artifacts/'+input_path.name,processed_input_sha256=input_hash,
                           peak_vram_gib=torch.cuda.max_memory_allocated()/2**30,physical_gpu_index=1,
@@ -61,7 +61,9 @@ def main(config_path):
             print('SC203_OA2_RESULT '+json.dumps(result),flush=True)
         except Exception:
             import traceback
-            print('SC203_OA2_RESULT '+json.dumps(dict(error=traceback.format_exc())),flush=True)
+            failure=traceback.format_exc()
+            model.cpu();gc.collect();torch.cuda.empty_cache()
+            print('SC203_OA2_RESULT '+json.dumps(dict(request_id=request.get('request_id'),error=failure)),flush=True)
 
 
 if __name__ == '__main__':

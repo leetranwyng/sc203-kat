@@ -42,19 +42,24 @@ class OA2Client:
                 env=dict(os.environ,CUDA_VISIBLE_DEVICES=self.cfg['gpu_uuid'],PYTHONNOUSERSITE='1');env.pop('PYTHONPATH',None)
                 self.child=subprocess.Popen([self.cfg['python'],self.cfg['worker'],str(Path(self.cfg['repo']).parent/'config.json')],
                     cwd=self.cfg['repo'],env=env,stdin=subprocess.PIPE,stdout=subprocess.PIPE,stderr=subprocess.STDOUT,text=True,bufsize=1)
-                self.messages=queue.Queue()
+                self.messages=queue.Queue();messages=self.messages;child=self.child
                 def reader():
-                    for line in self.child.stdout:
-                        if line.startswith('SC203_OA2_RESULT '):self.messages.put(json.loads(line[len('SC203_OA2_RESULT '):]))
+                    for line in child.stdout:
+                        if line.startswith('SC203_OA2_RESULT '):messages.put(json.loads(line[len('SC203_OA2_RESULT '):]))
                         else:
                             with (self.out/'oa2_worker.log').open('a',encoding='utf-8') as log:log.write(line)
-                    self.messages.put(dict(error='OA2 worker exited'))
+                    messages.put(dict(error='OA2 worker exited'))
                 threading.Thread(target=reader,daemon=True).start()
             for gpu in range(torch.cuda.device_count()):
                 with torch.cuda.device(gpu):torch.cuda.empty_cache()
-            self.child.stdin.write(json.dumps(dict(folder=str(cache),artifact_root=str(self.out/'artifacts')))+'\n');self.child.stdin.flush()
-            value=self.messages.get(timeout=600)
+            try:
+                self.child.stdin.write(json.dumps(dict(request_id=key,folder=str(cache),artifact_root=str(self.out/'artifacts')))+'\n');self.child.stdin.flush()
+                value=self.messages.get(timeout=600)
+                if value.get('request_id')!=key:raise RuntimeError('OA2 response does not match this crop request')
+            except BaseException:
+                self.close();raise
             if 'error' in value:raise RuntimeError(value['error'])
+            if value.get('identity')!=self.cfg['identity']:raise RuntimeError('OA2 runtime identity mismatch')
             logits=np.load(cache/'logits.npy',allow_pickle=False)
             value['logits']=trace.pack(logits)
             value['artifact_hashes']={value['logits']['artifact']:value['logits']['sha256'],value['processed_input']:value['processed_input_sha256']}
@@ -81,9 +86,11 @@ class OA2Client:
 
     def close(self):
         if self.child:
-            self.child.stdin.close()
-            try:self.child.wait(timeout=20)
-            except subprocess.TimeoutExpired:self.child.terminate();self.child.wait(timeout=20)
+            child=self.child;self.child=None
+            try:child.stdin.close()
+            except (BrokenPipeError,OSError):pass
+            try:child.wait(timeout=20)
+            except subprocess.TimeoutExpired:child.terminate();child.wait(timeout=20)
 
 
 class Pipeline:
