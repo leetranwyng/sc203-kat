@@ -55,10 +55,11 @@ def native_prompt(path):
 
 
 def pixel_boxes(boxes, size):
+    import torch
     w, h = size
     return [[int((cx - bw / 2) * w), int((cy - bh / 2) * h),
              int((cx + bw / 2) * w), int((cy + bh / 2) * h)]
-            for cx, cy, bw, bh in boxes]
+            for cx, cy, bw, bh in torch.tensor(boxes, dtype=torch.float32)]
 
 
 def reflect_box(box, width):
