@@ -9,6 +9,9 @@ description = "SC203 reproducible spatial reasoning experiments and Kaggle launc
 requires-python = ">=3.10"
 dependencies = []
 
+[project.optional-dependencies]
+cpu-check = ["numpy==1.26.4", "Pillow==11.3.0"]
+
 [project.scripts]
 sc203-kat = "sc203_kat.cli:main"
 
