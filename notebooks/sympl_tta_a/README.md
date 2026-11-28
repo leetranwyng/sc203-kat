@@ -1,4 +1,4 @@
-# SymPL + OA2 — configuration A
+# SymPL + OA2 â€” configuration A
 
 Start with `sympl_oa2_tta_A_sanity.ipynb`, then use the full notebook after inspecting the gate and gallery. Both clone a **fixed runtime SHA**, not a moving branch. No baseline replay, other agent output, local untracked notebook, or code ZIP is needed.
 
@@ -32,3 +32,5 @@ Full output stores object grids, probabilities, selected box, compact scene geom
 `verification/edge_fixtures.json` is actual CPU evidence. It verifies reflected crops/proposal identity, directional policy, singleton/empty handling, and exact streamed gradient equivalence including the AdamW update. It is not a Kaggle result. A random tiny multimodal Qwen test is provided as `python -m sc203_kat.sympl_tta_a.test_tiny_qwen report.json` for the pinned Transformers environment.
 
 **Qwen 7B backward and end-to-end Kaggle T4 x2 inference have not been run by the author of this branch.** There are no local CUDA devices. The sanity notebook requires actual nonzero finite gradients and a changed soft prompt on real rows before writing `sanity_gate.json`. A technical gate is independent of answer correctness. Inspect `worker_A.log`, `sanity_gate.json`, `run_state.json` and the gallery before starting full.
+
+Actual tiny multimodal Qwen CPU backward also passed on Transformers 4.57.1 (gradient norm 0.0438434), including a multi-token index, frozen-base verification and reset. See verification/tiny_qwen_backward.json. This is separate from the unexecuted 7B/T4 gate.

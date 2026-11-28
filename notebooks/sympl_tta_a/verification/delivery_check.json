@@ -1,0 +1,11 @@
+{
+  "public_fresh_clone": true,
+  "notebook_code_cells_parse": true,
+  "helper_modules_parse": 14,
+  "runtime_sha": "530bd97e1e2290e8295e20c6a89c56f175157ac4",
+  "cpu_edge_fixture": "edge_fixtures.json",
+  "kaggle_t4x2_executed": false,
+  "qwen7b_backward_executed": false,
+  "example_outputs": "edge_fixtures.json contains actual fixture grid hashes and gradient differences; benchmark predictions require Kaggle execution",
+  "tiny_multimodal_qwen_backward": "PASS; random tiny model, Transformers 4.57.1 CPU; see tiny_qwen_backward.json"
+}

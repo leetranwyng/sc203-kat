@@ -1,0 +1,12 @@
+{
+  "status": "PASS",
+  "test": "tiny randomly initialized multimodal Qwen; not Qwen 7B or Kaggle",
+  "torch": "2.12.0+cpu",
+  "transformers": "4.57.1",
+  "gradient_norm": 0.043843403458595276,
+  "optimizer_steps": 1,
+  "multimodal_features": true,
+  "multi_token_index": true,
+  "base_frozen": true,
+  "reset": true
+}
