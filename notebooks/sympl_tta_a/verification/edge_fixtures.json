@@ -1,0 +1,49 @@
+{
+  "status": "PASS",
+  "synthetic_only": true,
+  "edges": {
+    "multi": {
+      "eligible": true,
+      "flip_policy": "unchanged",
+      "original_grid_hash": "36f0ef161f697c2c1e445746372349df9c51b2b90ce3b2bcb2db230e97abd6bb",
+      "flip_grid_hash": "d035faa67f1e94b7ac23b799fd2c75cd48319258143bf1ae62b99b6e3819d047"
+    },
+    "singleton": {
+      "eligible": false,
+      "flip_policy": "singleton",
+      "original_grid_hash": "2f4c25300e554c60bd8fafaa328d95590f610b2c3054065a9bf2f215fbd429b0",
+      "flip_grid_hash": "822e8305c40f3971c7c1fa8740b8783b52fc9ef3fd45aad4259a14d81af6b933"
+    },
+    "empty": {
+      "eligible": false,
+      "flip_policy": "empty_native",
+      "original_grid_hash": null,
+      "flip_grid_hash": null
+    },
+    "ambiguous": {
+      "eligible": false,
+      "flip_policy": "ambiguous_direction_native",
+      "original_grid_hash": "36f0ef161f697c2c1e445746372349df9c51b2b90ce3b2bcb2db230e97abd6bb",
+      "flip_grid_hash": "d035faa67f1e94b7ac23b799fd2c75cd48319258143bf1ae62b99b6e3819d047"
+    },
+    "explicit": {
+      "eligible": true,
+      "flip_policy": "explicit_image_direction_swap",
+      "original_grid_hash": "36f0ef161f697c2c1e445746372349df9c51b2b90ce3b2bcb2db230e97abd6bb",
+      "flip_grid_hash": "d035faa67f1e94b7ac23b799fd2c75cd48319258143bf1ae62b99b6e3819d047"
+    }
+  },
+  "gradient": {
+    "status": "PASS",
+    "max_gradient_error": 5.551115123125783e-17,
+    "max_update_error": 0.0,
+    "optimizer_steps": 1,
+    "objects": 2,
+    "views": 2,
+    "candidates": [
+      3,
+      5
+    ],
+    "dtype": "float64"
+  }
+}
