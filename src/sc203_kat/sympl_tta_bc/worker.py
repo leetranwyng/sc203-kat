@@ -184,11 +184,29 @@ class Images:
         return self.cache[key]
 
     def boxes(self, entry, name):
+        import torch
+
         detector = self.model.detection_module
         if entry['tensor'] is None:
             _, entry['tensor'] = detector.detection_process_image(entry['image'])
         if name not in entry['proposals']:
             proposals = detector.run_detection(entry['tensor'], name)
+            # SymPL's score sorter returns a tensor when detections are already
+            # ordered, but a Python list of tensor rows when it reorders them.
+            # Normalize both paths before caching the boxes.
+            if isinstance(proposals, (list, tuple)):
+                if not proposals:
+                    proposals = torch.empty((0, 4), dtype=torch.float32)
+                elif all(torch.is_tensor(box) for box in proposals):
+                    proposals = torch.stack(proposals)
+                else:
+                    proposals = torch.as_tensor(proposals)
+            elif not torch.is_tensor(proposals):
+                proposals = torch.as_tensor(proposals)
+            if proposals.ndim != 2 or proposals.shape[1] != 4:
+                raise ValueError(
+                    f'Expected Grounding DINO boxes with shape [N, 4], got {tuple(proposals.shape)}'
+                )
             entry['proposals'][name] = proposals.detach().float().cpu()
         return entry['proposals'][name]
 
@@ -406,7 +424,7 @@ def run(config):
             if not pending:
                 continue
             category = native_category(row,config['mode'])
-            context, fail = None, None
+            context, fail, failure_traceback = None, None, None
             start = time.perf_counter()
             try:
                 seed_all()
@@ -421,6 +439,7 @@ def run(config):
                 raise
             except Exception as error:
                 fail = repr(error)
+                failure_traceback = traceback.format_exc()
             shared = time.perf_counter()-start
             for mode in pending:
                 started = time.perf_counter()
@@ -431,6 +450,8 @@ def run(config):
                 try:
                     if fail:
                         result.update(status='method_failure' if fail.startswith('fail :') else 'error',error=fail)
+                        if failure_traceback:
+                            result['traceback'] = failure_traceback
                     elif context:
                         result.update(run_branch(model,selector,row,category,mode,context,output,keep_images))
                         state.update_init(result.get('prompt_init'))
