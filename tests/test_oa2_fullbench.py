@@ -145,6 +145,58 @@ class FullbenchTests(unittest.TestCase):
             with self.assertRaises(ReferenceViewerError):
                 resolve_viewer(response,allocentric,scene,trace=d)
 
+    def test_sympl_height_keeps_two_complete_entities_across_choice_orders(self):
+        from sc203_kat.oa2_fullbench.sympl_relations import relation_overrides
+
+        hat = 'red hat of the person in red in the back'
+        glove = 'baseball glove'
+        row = dict(category='height_higher', question='Which object has a higher location?')
+        for choices in ({'A': hat, 'B': glove}, {'A': glove, 'B': hat}):
+            stages = relation_overrides(None, dict(row, options=choices))
+            entities, history = stages['get_objects_of_interest'](None, None, None, row['question'])
+            self.assertEqual(entities, [glove, hat])
+            viewer, members, _ = stages['get_reference_viewer'](None, None, None, row['question'], entities, history)
+            self.assertEqual((viewer, members), ('camera', [glove, hat, 'camera']))
+        self.assertEqual(relation_overrides(None, dict(row, options={'A': hat, 'B': hat})), {})
+
+    def test_sympl_front_behind_projects_one_target_along_viewer_orientation(self):
+        from types import SimpleNamespace
+        from sc203_kat.oa2_fullbench.sympl_relations import relation_overrides
+
+        native = SimpleNamespace(do_projection_2d=lambda *args: 'native projection',
+                                 do_bipartition=lambda *args: 'native partition',
+                                 symbolic_layout_prompting=lambda *args, **kwargs: 'native reader')
+        original_options = {'A': 'behind', 'B': 'in front of'}
+        row = dict(category='orientation_in_front_of', options=original_options)
+        stages = relation_overrides(native, row)
+        camera = {'camera': {}, 'dog': {'position': [1, 2, 3], 'orientation': np.array([2., 0., 0.])}}
+        symbolic_colors = {'ref': 'yellow', 'white board': 'red'}
+        for x, label, color in ((3, 'in front of', 'yellow'), (-1, 'behind', 'black')):
+            camera['white board'] = {'position': [x, 2, 5]}
+            u, v, meta, _, _, targets, valid = stages['do_projection_2d']({'camera': camera}, 'dog', 'front_behind')
+            self.assertTrue(valid)
+            self.assertEqual(targets, ['white board'])
+            self.assertEqual(meta['signed_forward_distance'], x - 1)
+            np.testing.assert_array_equal(camera['dog']['orientation'], [2, 0, 0])
+            layout, _, _ = stages['do_bipartition'](u, v, [[255, 0, 0]], meta, 'front_behind', 'yellow')
+            self.assertEqual(layout[0]['coords'], [(0, 0), (511, 255)])
+            self.assertEqual(v[0] < 256, label == 'in front of')
+            image = Image.new('RGB', (512, 512))
+            def respond(messages):
+                self.assertIs(messages[0]['content'][0]['image'], image)
+                return f'The red dot is in the {color} area.'
+            answer = stages['symbolic_layout_prompting'](SimpleNamespace(process_messages=respond), None,
+                                                        'front_behind', '', image, symbolic_colors)
+            self.assertEqual(answer, label)
+        for response in ('Yellow or black', 'not yellow'):
+            unreadable = SimpleNamespace(process_messages=lambda messages: response)
+            self.assertEqual(stages['symbolic_layout_prompting'](
+                unreadable, None, 'front_behind', '', image, symbolic_colors), 'fail')
+        camera['white board'] = {'position': [1, 2, 3]}
+        self.assertEqual(stages['do_projection_2d']({'camera': camera}, 'dog', 'front_behind'), 'native projection')
+        self.assertEqual(stages['symbolic_layout_prompting'](None, None, 'front_behind', '', image, symbolic_colors), 'native reader')
+        self.assertEqual(relation_overrides(native, dict(row, options={'A': 'yes', 'B': 'no'})), {})
+
     def test_actual_native_patch_sources_compile_for_both_pipelines(self):
         import ast,shutil,sys
         from sc203_kat.oa2_fullbench.patches import patch

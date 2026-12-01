@@ -13,6 +13,7 @@ import numpy as np
 import torch
 from PIL import Image,ImageDraw
 from .storage import atomic,digest,file_hash
+from .sympl_relations import POLICY as SYMPL_RELATION_POLICY,relation_overrides
 
 ACTIVE=None
 
@@ -203,7 +204,7 @@ class Pipeline:
             m.detection_module.run_segmentation=segment
 
     @contextlib.contextmanager
-    def recording(self,trace,image):
+    def recording(self,trace,image,row):
         global ACTIVE
         ACTIVE=trace;self.trace=trace;self.oa.trace=trace;self.oa.calls=[];undo=[]
         m=self.model
@@ -238,6 +239,13 @@ class Pipeline:
             hook(m.render_module,'render_visual_prompt')
             hook(m.render_module,'render_scene')
         else:
+            overrides=relation_overrides(self.pipe,row)
+            if overrides:
+                trace.event(phase='policy',stage='sympl_relation_adapter',policy=SYMPL_RELATION_POLICY,
+                            category=row['category'],adapted_stages=list(overrides))
+            for name,adapter in overrides.items():
+                undo.append(functools.partial(setattr,self.pipe,name,getattr(self.pipe,name)))
+                setattr(self.pipe,name,adapter)
             for name in ('get_objects_of_interest','get_reference_viewer','select_category_from_question','estimate_scene_geometry',
                          'top_view_position','do_perspective_change','do_projection_2d','do_abstraction','do_bipartition',
                          'do_localization','symbolic_layout_prompting'):
@@ -271,7 +279,7 @@ class Pipeline:
         self.vlm.calls=[]
         atomic(trace.folder/'inference_input.json',dict(row_id=row['row_id'],question=row['question'],options=row['options'],
             category=row['category'],pipeline_prompt=prompt,wording_transform='unchanged; choices appended',gold_provided=False))
-        with self.recording(trace,image),torch.inference_mode():
+        with self.recording(trace,image,row),torch.inference_mode():
             # Native interactive/debug rendering is disabled. The exhaustive
             # recorder above always saves actual inputs/outputs; no trace cap.
             if self.kind=='apc_vis':

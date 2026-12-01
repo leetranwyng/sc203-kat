@@ -12,6 +12,7 @@ import numpy as np
 from .storage import atomic,digest,Journal
 from .data import prepare
 from .trace import Trace
+from .sympl_relations import POLICY as SYMPL_RELATION_POLICY
 from . import QWEN_REVISION,OA2_REVISION,DATASET_REVISION
 
 
@@ -42,6 +43,8 @@ def execute(cfg):
         depth_pro=dict(source=cfg['native_sources']['ml-depth-pro'],weights=cfg['assets_manifest'].get('files',{}).get('depth_pro.pt')))
     if cfg['pipeline']=='apc_vis':manifest['model_revisions']['sam']=dict(source=cfg['native_sources']['segment-anything'],
         weights=cfg['assets_manifest'].get('files',{}).get('sam_vit_h_4b8939.pth'))
+    else:
+        manifest['inference_config']['sympl_relation_adapter']=SYMPL_RELATION_POLICY
     journal=Journal(out,manifest,rows)
     if cfg.get('resume_input'):journal.restore(cfg['resume_input'])
     journal.restore(out) if (out/'run_manifest.json').exists() else None

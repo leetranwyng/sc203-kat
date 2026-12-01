@@ -31,7 +31,9 @@ Both pipelines load `ccvl/3DSRBench` revision `5c90e422b68d0484d50a3ff06b3096ea7
 
 `manifest.jsonl` excludes gold; `labels.jsonl` is a separate output for later evaluation. The pipeline receives only row ID, original question, ordered options, category and image. Options are appended to the question using the old APC full-run format. No outer Front/Behind-to-Visibility conversion is made. APC's native question abstraction and SymPL's layout prompts remain in the trace; original and reformulated prompts are both available. SymPL retains dataset category mapping for Left/Right and Facing; other categories, including original Front/Behind, use native category inference. This extends the attempted scope, not the algorithms' verified capabilities. Unsupported/native failures remain explicit records and are never replaced by direct-Qwen answers.
 
-This means the new original-Front/Behind runs are **not** numerically interchangeable with the historical Visibility runs. No accuracy calculation or ranking is performed by these notebooks.
+The SymPL notebooks record the adapter in `run_manifest.json`. Official binary Front/Behind uses a single-target layout split at the viewer's forward half-plane, using the signed distance along the OA2 orientation and the Qwen layout reader. The official higher-location template uses both complete option phrases as camera-view object names in a stable order. This is an adapted SymPL + OA2 variant; retain its manifest when comparing with earlier runs. Sanity includes the original regression rows `4798`, `4802`, `1`, and `3`.
+
+Original Front/Behind and historical Visibility runs use different questions and scoring inputs. These notebooks save inference results for later scoring.
 
 ## Model/runtime identity and changes
 

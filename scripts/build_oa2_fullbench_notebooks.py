@@ -6,9 +6,9 @@ from pathlib import Path
 ROOT=Path(__file__).resolve().parents[1]
 
 
-def build(revision):
+def build(revision,pipelines=('apc_vis','sympl')):
     destination=ROOT/'notebooks/oa2_fullbench';destination.mkdir(parents=True,exist_ok=True)
-    for pipeline in ('apc_vis','sympl'):
+    for pipeline in pipelines:
         for mode in ('sanity','full'):
             title=('APC-Vis' if pipeline=='apc_vis' else 'SymPL')+' + OA2'
             text=f'''# {title} — original full 3DSRBench ({mode})
@@ -29,6 +29,8 @@ When rerunning after a code update, start a fresh session or choose a new `OUTPU
 
 Same inference and trace functions are used by sanity and full. This revision has been checked locally on CPU; GPU verification requires running sanity on Kaggle T4 ×2.
 '''
+            if pipeline=='sympl':
+                text+='\nThis SymPL variant supports single-target Front/Behind layouts and uses two complete answer-option phrases for the official Height comparison. Sanity includes the four regression rows (4798, 4802, 1, 3). Check their status and trace before running full.\n'
             config=f'''REPO_URL = 'https://github.com/leetranwyng/sc203-kat.git'
 CODE_REF = '{revision}'  # exact runtime commit
 PIPELINE = '{pipeline}'
@@ -93,4 +95,8 @@ show(out)
 
 
 if __name__=='__main__':
-    p=argparse.ArgumentParser();p.add_argument('--revision',required=True);build(p.parse_args().revision)
+    p=argparse.ArgumentParser()
+    p.add_argument('--revision',required=True)
+    p.add_argument('--pipeline',choices=('apc_vis','sympl'))
+    args=p.parse_args()
+    build(args.revision,(args.pipeline,) if args.pipeline else ('apc_vis','sympl'))
