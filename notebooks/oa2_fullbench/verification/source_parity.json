@@ -1,0 +1,21 @@
+{
+  "reference_notebook": "E:/SC203/APC-VLM/notebooks/qwen7b/APC_Qwen7B_part1_v6_fresh_kaggle.ipynb",
+  "exact_embedded_helper_matches": [
+    "apc_common.py",
+    "apc_kaggle_patches.py",
+    "apc_install_native.py",
+    "apc_qwen_adapter.py",
+    "apc_experiment.py",
+    "apc_prepare_data.py",
+    "apc_kaggle_memory.py",
+    "apc_trace_patches.py",
+    "apc_full_reference.py",
+    "apc_full_checkpoint.py"
+  ],
+  "new_fullbench_executors": "native run_apc and run_sympl with a shared exhaustive recorder; no legacy bounded-trace launcher",
+  "oa2_scope": {
+    "apc_vis": "all native objects",
+    "sympl": "viewer only"
+  },
+  "original_wording": true
+}

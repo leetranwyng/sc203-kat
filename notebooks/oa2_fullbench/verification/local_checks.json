@@ -1,0 +1,41 @@
+{
+  "runtime_commit": "4c4db249a0df53f244a857cf93ecee2355c53f9e",
+  "cpu_unittest": {
+    "status": "PASS",
+    "tests": 62,
+    "new_fullbench_tests": 9
+  },
+  "repository_validator": {
+    "status": "PASS",
+    "python_files": 166,
+    "notebooks": 22
+  },
+  "kaggle_execution": {
+    "apc_vis_oa2_sanity": false,
+    "apc_vis_oa2_full": false,
+    "sympl_oa2_sanity": false,
+    "sympl_oa2_full": false
+  },
+  "coverage": [
+    "original wording and option order",
+    "all categories kept",
+    "gold excluded from inference",
+    "deterministic same ten rows and original/flip pair",
+    "lossless arrays",
+    "ordered actual VLM images and text-only calls",
+    "artifact integrity on resume",
+    "native compatibility patches compile",
+    "OA2 roll/vector convention",
+    "full code has no sanity dependency, evaluator or gallery",
+    "repair corrupt destination artifacts from valid attached resume source"
+  ],
+  "public_clone": {
+    "status": "PASS",
+    "native_submodules": [
+      "apc_vlm",
+      "sympl"
+    ],
+    "native_qwen_configs_present": true,
+    "weights_or_gpu_loaded": false
+  }
+}
