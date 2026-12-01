@@ -85,11 +85,18 @@ def resolve_viewer(response, question, scene, trace=None):
         viewer, strategy = None, "ambiguous_question_subject"
     elif proposed is not None:
         viewer, strategy = proposed, "unique_vlm_scene_label"
-    elif (subject is None or canonical(subject) == "camera") and canonical(candidate) == "camera" and re.search(r"\bcamera(?:'s)? (?:perspective|viewpoint)\b", question, re.I):
-        camera_keys = matching("camera", include_camera=True)
-        viewer, strategy = (camera_keys[0] if len(camera_keys) == 1 else None), "explicit_camera_question"
     else:
         viewer, strategy = None, "unresolved"
+        if canonical(candidate) == "camera" and (subject is None or canonical(subject) == "camera"):
+            question_text = question.partition("\nAnswer options:")[0]
+            camera_keys = matching("camera", include_camera=True)
+            if len(camera_keys) == 1:
+                if re.search(r"\bcamera(?:'s)? (?:perspective|viewpoint)\b", question_text, re.I):
+                    viewer, strategy = camera_keys[0], "explicit_camera_question"
+                elif subject is None and re.search(r"\bwhich object has a (?:higher|lower) location\?", question_text, re.I):
+                    viewer, strategy = camera_keys[0], "implicit_camera_height_question"
+                if viewer is not None:
+                    proposed_keys = camera_keys
     audit = dict(raw_response=response, candidate=candidate, question_subject=subject,
                  available_objects=list(scene), subject_matches=expected_keys, candidate_matches=proposed_keys,
                  resolved_viewer=viewer, strategy=strategy)

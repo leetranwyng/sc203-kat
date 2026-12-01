@@ -25,7 +25,9 @@ Output: **/kaggle/working/{pipeline}_oa2_{mode}/**. Download the entire folder (
 
 Resume is optional: attach the previous full output and set `RESUME_INPUT` to its root. Completed IDs are skipped only after verifying their input/config identity and artifact hashes. Default `NUM_SHARDS=1` covers the entire manifest. For long sessions, choose a fixed shard count and run every shard index in separate sessions. Trace detail is never reduced automatically; a storage reserve stops and reports missing IDs for resume.
 
-Same inference and trace functions are used by sanity and full. Neither has been executed on Kaggle T4 ×2 as part of this delivery; local tests are documented in README.
+When rerunning after a code update, start a fresh session or choose a new `OUTPUT` directory and leave `RESUME_INPUT=None`. Verify the runtime revision in `run_manifest.json`.
+
+Same inference and trace functions are used by sanity and full. This revision has been checked locally on CPU; GPU verification requires running sanity on Kaggle T4 ×2.
 '''
             config=f'''REPO_URL = 'https://github.com/leetranwyng/sc203-kat.git'
 CODE_REF = '{revision}'  # exact runtime commit

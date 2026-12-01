@@ -123,6 +123,28 @@ class FullbenchTests(unittest.TestCase):
             self.assertAlmostEqual(float(np.linalg.norm(front(a,e,r))),1)
         self.assertFalse(np.allclose(front(60,30,0),front(60,30,90)))
 
+    def test_apc_accepts_camera_for_observed_height_prompt(self):
+        import sys
+        from unittest.mock import patch
+        sources=Path(__file__).resolve().parents[1]/'profiles/apc_vis/sources'
+        with patch.object(sys,'path',[str(sources),*sys.path]):
+            from apc_full_reference import ReferenceViewerError,resolve_viewer
+        response='[Perspective] ++camera++'
+        scene={'camera':{},'baseball glove':{},'red hat':{}}
+        with tempfile.TemporaryDirectory() as d:
+            for relation in ('higher','lower'):
+                question=f'Consider the real-world 3D locations of the objects. Which object has a {relation} location?'
+                prompt=question+'\nAnswer options:\nA. baseball glove\nB. red hat'
+                self.assertEqual(resolve_viewer(response,prompt,scene,trace=d),'camera')
+                audit=json.loads((Path(d)/'reference_viewer.json').read_text(encoding='utf-8'))
+                self.assertEqual(audit['strategy'],'implicit_camera_height_question')
+                self.assertEqual(audit['candidate_matches'],['camera'])
+            self.assertEqual(resolve_viewer(response,"From the camera's perspective, which object is on the left?",scene,trace=d),'camera')
+            allocentric="If I stand at the airplane's position facing where it is facing, is the glove on my left?"
+            self.assertEqual(resolve_viewer(response,allocentric,dict(scene,airplane={}),trace=d),'airplane')
+            with self.assertRaises(ReferenceViewerError):
+                resolve_viewer(response,allocentric,scene,trace=d)
+
     def test_actual_native_patch_sources_compile_for_both_pipelines(self):
         import ast,shutil,sys
         from sc203_kat.oa2_fullbench.patches import patch
@@ -136,8 +158,14 @@ class FullbenchTests(unittest.TestCase):
                     ('GroundingDINO/groundingdino/config/GroundingDINO_SwinT_OGC.py','text_encoder_type="bert-base-uncased"\n')]:
                     p=repo/prefix/'vision_modules/src'/rel;p.parent.mkdir(parents=True,exist_ok=True);p.write_text(text)
                 changes=patch(repo,Path(d)/'assets');self.assertTrue(changes)
-                for p in (repo/prefix).rglob('*.py'):ast.parse(p.read_text(encoding='utf-8'))
-                self.assertNotIn('detection_candidates_{category}',(repo/prefix/'vision_modules/detection.py').read_text(encoding='utf-8'))
+                for p in (repo/prefix).rglob('*.py'):
+                    compile(p.read_text(encoding='utf-8'),str(p),'exec')
+                detection=(repo/prefix/'vision_modules/detection.py').read_text(encoding='utf-8')
+                self.assertNotIn('detection_candidates_{category}',detection)
+                device_calls={n.func.id for n in ast.walk(ast.parse(detection))
+                              if isinstance(n,ast.Call) and isinstance(n.func,ast.Name)
+                              and any(k.arg=='device' for k in n.keywords)}
+                self.assertTrue({'load_model','predict'}.issubset(device_calls))
 
 
 if __name__=='__main__':unittest.main()
