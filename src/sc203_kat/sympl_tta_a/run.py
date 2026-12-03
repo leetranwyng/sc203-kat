@@ -68,6 +68,9 @@ def main(cfg):
     model=Pipeline(cfg,out)
     manifest.update(prompt_init=model.selector.contract,placement=json.loads((out/'placement.json').read_text()))
     atomic(out/'run_manifest.json',manifest)
+    processed_this_run=0
+    max_rows_per_run=int(cfg.get('max_rows_per_run') or 0)
+    run_paused=False
     try:
         for i,row in enumerate(rows):
             sid=str(row['sample_id'])
@@ -104,7 +107,14 @@ def main(cfg):
                 from .gallery import build
                 build(out,results)
             if fatal:raise RuntimeError('CUDA context failed; results checkpointed, restart session and resume')
-        atomic(out/'run_state.json',dict(status='complete',completed=len(results),total=len(rows)))
+            processed_this_run+=1
+            if max_rows_per_run>0 and processed_this_run>=max_rows_per_run and len(results)<len(rows):
+                atomic(out/'run_state.json',dict(status='paused_row_limit',completed=len(results),total=len(rows)))
+                print(f'PAUSED after {processed_this_run} rows; attach this output and resume in a fresh session',flush=True)
+                run_paused=True
+                break
+        if not run_paused:
+            atomic(out/'run_state.json',dict(status='complete',completed=len(results),total=len(rows)))
         optimized=[v for v in results.values() if v['optimizer_steps']==1]
         if cfg['mode']=='sanity':
             if not optimized:raise RuntimeError('Sanity has no real Qwen 7B gradient update; inspect traces')

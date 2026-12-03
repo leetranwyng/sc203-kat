@@ -28,10 +28,10 @@ def prepare(cfg):
     else:
         from huggingface_hub import hf_hub_download
         tsv=hf_hub_download('ccvl/3DSRBench','3dsrbench_v1_vlmevalkit_circular.tsv',repo_type='dataset',revision=REVISION)
-        # Preserve the author's evaluator with the exact same dataset revision.
-        scorer=hf_hub_download('ccvl/3DSRBench','compute_3dsrbench_results_circular.py',repo_type='dataset',revision=REVISION)
+        # This pinned dataset revision uploaded the helper under this misspelled filename.
+        scorer=hf_hub_download('ccvl/3DSRBench','compute_3drbench_results_circular.py',repo_type='dataset',revision=REVISION)
         import shutil
-        shutil.copy2(scorer,out/'compute_3dsrbench_results_circular.py')
+        shutil.copy2(scorer,out/'compute_3drbench_results_circular.py')
         csv.field_size_limit(2**31-1);refs={};rows=[]
         with open(tsv,encoding='utf-8-sig',newline='') as f:
             for r in csv.DictReader(f,delimiter='\t'):
